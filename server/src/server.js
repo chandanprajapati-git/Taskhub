@@ -17,9 +17,10 @@ async function startServer() {
       console.log(`Cognifyz TaskHub API listening on port ${port}.`);
     });
 
-    server.once('error', () => {
-      console.error('Express could not start listening on the configured port.');
-      process.exitCode = 1;
+    server.once('error', (error) => {
+      // Log only the system error code; never include request or environment data.
+      console.error(`Express could not start listening (${error.code || error.name || 'server error'}).`);
+      process.exit(1);
     });
 
     function shutdown(signal) {

@@ -7,15 +7,33 @@ import authRoutes from './routes/authRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
+function normalizeOrigin(value) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return '';
+  }
+}
+
+const configuredOrigins = (process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
   .split(',')
-  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .map((origin) => normalizeOrigin(origin.trim()))
   .filter(Boolean);
+const developmentOrigins = process.env.NODE_ENV === 'production'
+  ? []
+  : configuredOrigins.flatMap((origin) => {
+    const url = new URL(origin);
+    if (url.hostname === 'localhost') url.hostname = '127.0.0.1';
+    else if (url.hostname === '127.0.0.1') url.hostname = 'localhost';
+    else return [];
+    return [url.origin];
+  });
+const allowedOrigins = [...new Set([...configuredOrigins, ...developmentOrigins])];
 
 app.use(cors({
   origin(origin, callback) {
     // Non-browser clients do not send Origin; allow them. Browser origins must match exactly.
-    if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ''))) return callback(null, true);
+    if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) return callback(null, true);
     const error = new Error('Origin is not allowed by the CORS policy.');
     error.status = 403;
     return callback(error);

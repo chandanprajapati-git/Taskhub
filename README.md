@@ -70,7 +70,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-The client example uses the local API URL. The Vite development proxy forwards `/api` to port 5000 when `VITE_API_BASE_URL` is unset. Run the app in two terminals:
+The client example uses the relative `/api` path so development requests go through the Vite proxy to port 5000, avoiding direct browser-to-API CORS differences between `localhost` and `127.0.0.1`. To call a deployed API, set `VITE_API_BASE_URL` to its HTTPS URL plus `/api`. Run the app in two terminals:
 
 ```powershell
 # Terminal 1
@@ -89,7 +89,7 @@ Open <http://localhost:5173>. Check API readiness at <http://localhost:5000/api/
 | Variable | Workspace | Purpose |
 | --- | --- | --- |
 | `PORT` | Server | API listen port; hosting providers may inject this |
-| `CLIENT_URL` | Server | Allowed frontend origin; comma-separated exact origins are supported |
+| `CLIENT_URL` | Server | Allowed frontend origin; comma-separated exact origins are supported. Development also accepts the matching `localhost`/`127.0.0.1` alias on the same port; production only accepts configured origins. |
 | `MONGODB_URI` | Server | MongoDB Atlas connection string |
 | `JWT_SECRET` | Server | Private signing key for authentication tokens |
 | `MONGODB_DNS_SERVERS` | Server | Optional comma-separated DNS resolvers used inside Node for Atlas SRV lookup |
